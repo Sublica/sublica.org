@@ -1,0 +1,473 @@
+dialog.tower {
+  padding: 0;
+  overflow-x: hidden;
+  width: min(94vw, 680px);
+  max-width: none;
+  border-radius: 12px;
+  background: #0a2022;
+}
+.tower .close {
+  z-index: 2;
+}
+.valley {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 264/120;
+}
+.valley canvas,
+.valley .signal {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: absolute;
+  inset: 0;
+  image-rendering: pixelated;
+}
+.lab.tower #room-title {
+  position: absolute;
+  left: 5%;
+  top: 8%;
+  margin: 0;
+  padding: 0;
+  color: #fff4cb;
+  font-size: clamp(19px, 3.6vw, 25px);
+  font-weight: 550;
+  letter-spacing: 0.06em;
+}
+.signal {
+  fill: none;
+  stroke-linecap: round;
+}
+.signal .reference {
+  stroke: #ffe299;
+  stroke-dasharray: 2.2 2.5;
+  stroke-width: 1.3;
+}
+.signal .received {
+  stroke: #80ffde;
+  stroke-width: 1.25;
+}
+.synced .signal .reference {
+  display: none;
+}
+.synced .signal .received {
+  stroke: #e0ff80;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 3px #bfea55);
+}
+.signal .pulse {
+  stroke: #ffdf9e;
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: pulse 2.5s ease-out infinite;
+}
+.signal .pulse:last-of-type {
+  stroke: #83ffda;
+  animation-delay: -1.1s;
+}
+.synced .signal .pulse {
+  stroke: #e2ff7a;
+  animation-delay: 0s;
+  animation-duration: 1.2s;
+}
+@keyframes pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  85%,
+  100% {
+    opacity: 0;
+    transform: scale(4);
+  }
+}
+.tower[data-phase='transit'] .received,
+.tower[data-phase='reply'] .received {
+  opacity: 0.25;
+}
+.flight {
+  position: absolute;
+  top: 40%;
+  left: 14.77%;
+  width: 70.46%;
+}
+.airmail {
+  position: absolute;
+  width: clamp(24px, 5vw, 35px);
+  opacity: 0;
+}
+.radio {
+  padding: clamp(18px, 3vh, 36px) 7% 15px;
+  text-align: center;
+}
+.radio label,
+.call,
+.reply p {
+  font-size: clamp(17px, 2.5vw, 21px);
+  font-weight: 550;
+  line-height: 1.5;
+  letter-spacing: 0.012em;
+  text-wrap: balance;
+}
+.radio .listen,
+.radio .send,
+.radio .reply {
+  min-height: 148px;
+}
+.scale {
+  position: relative;
+  max-width: 418px;
+  margin: 17px auto 5px;
+  --knob: 38px;
+}
+.scale:before,
+.scale:after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  inset: 6px calc(var(--knob) / 2);
+  background: linear-gradient(90deg, #84aa96 2px, transparent 2px) left center / 12.5% 15px repeat-x;
+  border-right: 2px solid transparent;
+}
+.scale:after {
+  inset: 15px calc(var(--knob) / 2);
+  background: linear-gradient(90deg, #4d8078 1px, transparent 1px) left center / 3.125% 7px repeat-x;
+}
+#channel {
+  width: 100%;
+  height: 48px;
+  appearance: none;
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  margin: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  display: block;
+}
+#channel::-webkit-slider-runnable-track {
+  height: 3px;
+  background: #8eaa91;
+  border-radius: 3px;
+}
+#channel::-moz-range-track {
+  height: 3px;
+  background: #8eaa91;
+  border-radius: 3px;
+}
+#channel::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--knob);
+  height: var(--knob);
+  border: 3px solid #d7fff0;
+  border-radius: 50%;
+  background: #173f3b;
+  box-shadow:
+    0 0 0 4px #0a2022,
+    inset 0 0 0 8px #173f3b,
+    inset 0 0 0 16px #7deacf;
+  margin-top: -17px;
+}
+#channel::-moz-range-thumb {
+  width: var(--knob);
+  height: var(--knob);
+  box-sizing: border-box;
+  border: 3px solid #d7fff0;
+  border-radius: 50%;
+  background: #173f3b;
+  box-shadow:
+    0 0 0 4px #0a2022,
+    inset 0 0 0 8px #173f3b,
+    inset 0 0 0 16px #7deacf;
+}
+#channel:focus-visible {
+  outline: 2px solid #9beed8;
+  outline-offset: 5px;
+}
+#direction {
+  color: #bbdace;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.synced #direction {
+  color: #e0ff80;
+}
+.messages {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.messages button:not(.primary) {
+  background: #21423f;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 7px;
+  color: #eaf6e7;
+}
+.messages button:hover:not(.primary):enabled {
+  background: #305850;
+}
+.messages button:disabled {
+  opacity: 0.5;
+}
+.radio footer {
+  border-top: 1px solid #365452;
+  margin-top: 0;
+  padding-top: 10px;
+  color: #b0cbc2;
+}
+.radio footer button {
+  font-size: 14px;
+  color: #e1eadf;
+}
+.radio footer button:hover {
+  text-decoration: underline;
+}
+.radio small {
+  font-size: 13px;
+}
+.tower .link {
+  font-size: 14px;
+}
+.reply-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.reply-fx i {
+  position: absolute;
+}
+.reply-fx[data-effect='lights'] i {
+  top: 64.9%;
+  width: clamp(5px, 1cqh, 12px);
+  height: clamp(5px, 1.1cqh, 14px);
+  background: #fff4a4;
+  border: 1px solid #ffba4a;
+  box-shadow:
+    0 0 6px 2px #ffd374,
+    0 0 20px 5px #ff8b3177;
+  animation: kindle 0.45s ease-out backwards;
+  animation-delay: calc(0.09s * var(--index));
+}
+@keyframes kindle {
+  0% {
+    scale: 0;
+    opacity: 0;
+  }
+  60% {
+    scale: 1.5;
+    opacity: 1;
+  }
+}
+.reply-fx[data-effect='stars'] i {
+  width: clamp(48px, 9vw, 106px);
+  height: 2px;
+  background: linear-gradient(90deg, #fff9bf, transparent);
+  opacity: 0;
+  transform: rotate(-31deg);
+  animation: shoot 1.4s cubic-bezier(0.2, 0.45, 0.8, 0.98) calc(0.9s * var(--index)) both;
+}
+.reply-fx[data-effect='stars'] i::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 4px;
+  height: 4px;
+  background: #fff9bf;
+  box-shadow: 0 0 7px 2px #fedf72;
+}
+@keyframes shoot {
+  0% {
+    opacity: 0;
+    translate: 6vw -3.6vw;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: -25vw 15vw;
+  }
+}
+@media (max-width: 550px) {
+  .tower .close {
+    top: 5px;
+    right: 6px;
+    width: 36px;
+    height: 36px;
+  }
+  .radio {
+    padding: 20px 6% 12px;
+  }
+  .lab.tower #room-title {
+    font-size: 17px;
+    top: 7%;
+    left: 6%;
+  }
+  .radio footer {
+    gap: 10px;
+  }
+  .radio small,
+  .radio footer button,
+  .radio .link {
+    font-size: 12px;
+  }
+  .radio small {
+    max-width: 105px;
+    text-align: left;
+  }
+  .radio .listen,
+  .radio .send,
+  .radio .reply {
+    min-height: 138px;
+  }
+  .messages {
+    gap: 9px;
+  }
+  .messages button:not(.primary),
+  .messages button.primary {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+  .messages button {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reply-fx[data-effect='stars'] i {
+    opacity: 1;
+    transform: rotate(-31deg);
+    width: 25px;
+  }
+}
+
+.tower .primary {
+  min-width: 0;
+}
+.tower .call,
+.tower .reply p {
+  padding-top: 6px;
+}
+.tower footer small {
+  letter-spacing: 0;
+}
+.tower [data-retune],
+.tower [data-collect] {
+  min-height: 44px;
+}
+.tower .messages button:disabled {
+  opacity: 0.67;
+}
+@media (max-width: 640px) {
+  .lab.tower footer {
+    margin-top: 0;
+    gap: 8px;
+  }
+  .lab.tower .link,
+  .lab.tower footer small,
+  .lab.tower [data-retune] {
+    font-size: 12px;
+  }
+  .lab.tower footer small {
+    max-width: 102px;
+  }
+  .lab.tower .messages button {
+    padding-inline: 11px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 359px) {
+  .lab.tower .messages {
+    gap: 7px;
+  }
+  .lab.tower .messages button {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+}
+@media (max-height: 520px) and (min-width: 530px) {
+  dialog.lab.tower {
+    display: grid;
+    grid-template-columns: 50% 50%;
+    align-items: center;
+    width: 94vw;
+    max-width: 870px;
+  }
+  dialog.lab.tower:not([open]) {
+    display: none;
+  }
+  .valley {
+    height: 100%;
+    aspect-ratio: auto;
+    overflow: hidden;
+  }
+  .valley canvas,
+  .valley .signal {
+    height: auto;
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .flight {
+    top: calc(50% - 2vw);
+  }
+  .radio {
+    padding: 43px 6% 8px;
+  }
+  .tower .close {
+    top: 4px;
+    right: 6px;
+  }
+  .lab.tower #room-title {
+    font-size: 18px;
+  }
+  .radio .listen,
+  .radio .send,
+  .radio .reply {
+    min-height: 134px;
+  }
+  .radio label,
+  .call,
+  .reply p {
+    font-size: 16px;
+  }
+  .tower .messages {
+    gap: 7px;
+  }
+  .tower .messages button:not(.primary),
+  .tower .messages button.primary {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  .lab.tower footer {
+    gap: 8px;
+    margin-top: 0;
+  }
+  .lab.tower footer small {
+    max-width: 95px;
+    font-size: 11px;
+  }
+}
+.world:not(.night) .meteors i {
+  background: linear-gradient(90deg, #fc8d2c, transparent);
+}
+.world:not(.night) .meteors i::before {
+  background: #fff0c0;
+  box-shadow: 0 0 6px 2px #efa436;
+}
+
+.radio small span {
+  display: inline;
+  margin-left: 8px;
+  white-space: nowrap;
+}
+@media (max-width: 540px), (max-height: 520px) {
+  .radio small span {
+    display: block;
+    margin: 0;
+  }
+}

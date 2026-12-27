@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="1152" viewBox="0 0 96 96"
+     shape-rendering="crispEdges" role="img" aria-label="Sublica">
+  <style>@media (min-width: 28px) and (max-width: 42px) { .sublica-eyes { stroke: #0B1511; stroke-width: 1; } }</style>
+  <path fill="#9EDC57" d="M8 48h16v16H8z M24 64h16v16H24z M40 48h16v16H40z M56 64h16v16H56z M72 48h16v16H72z"/>
+  <path fill="#E0F682" d="M40 16h16v16H40z"/>
+  <path fill="#FBFEB1" d="M40 16h6v2h-6z M52 16h4v2h-4z"/>
+  <path fill="#F0FC8A" d="M46 16h6v4h-6z M40 18h6v2h-6z M52 18h4v2h-4z M40 20h2v2h-2z M44 20h4v2h-4z M52 20h2v2h-2z"/>
+  <path fill="#E0F682" d="M8 48h6v2h-6z M18 48h4v2h-4z M26 64h6v2h-6z M36 64h4v2h-4z M40 48h6v2h-6z M50 48h4v2h-4z
+    M56 64h4v2h-4z M64 64h6v2h-6z M72 48h4v2h-4z M80 48h6v2h-6z"/>
+  <path fill="#C5EB62" d="M44 26h2v4h-2z M54 26h2v4h-2z M42 28h2v4h-2z M46 28h2v2h-2z M52 28h2v2h-2z M40 30h2v2h-2z
+    M48 30h4v2h-4z"/>
+  <path fill="#9EDC57" d="M44 30h4v2h-4z M52 30h4v2h-4z"/>
+  <path fill="#BDEE65" d="M14 48h4v4h-4z M22 48h2v4h-2z M8 50h6v2h-6z M18 50h4v2h-4z M10 52h2v2h-2z M16 52h4v2h-4z
+    M24 64h2v4h-2z M32 64h4v4h-4z M26 66h4v2h-4z M36 66h4v2h-4z M34 68h2v2h-2z M46 48h4v4h-4z
+    M54 48h2v4h-2z M40 50h6v2h-6z M50 50h4v2h-4z M42 52h2v2h-2z M48 52h2v2h-2z M60 64h4v4h-4z
+    M70 64h2v4h-2z M56 66h4v2h-4z M64 66h6v2h-6z M58 68h4v2h-4z M66 68h2v2h-2z M76 48h4v6h-4z
+    M86 48h2v4h-2z M72 50h4v2h-4z M80 50h6v2h-6z M84 52h2v2h-2z"/>
+  <path fill="#73C950" d="M12 56h2v4h-2z M22 56h2v4h-2z M10 58h2v4h-2z M14 58h2v2h-2z M18 58h4v2h-4z M8 60h2v2h-2z
+    M16 60h4v2h-4z M36 70h2v6h-2z M24 72h2v4h-2z M30 72h2v4h-2z M34 72h2v2h-2z M38 72h2v2h-2z
+    M26 74h2v4h-2z M32 74h2v2h-2z M54 56h2v4h-2z M42 58h2v4h-2z M52 58h2v4h-2z M40 60h2v2h-2z
+    M44 60h2v4h-2z M48 60h4v2h-4z M46 62h2v2h-2z M58 72h2v4h-2z M68 72h2v4h-2z M56 74h2v2h-2z
+    M60 74h2v2h-2z M66 74h2v2h-2z M70 74h2v4h-2z M62 76h4v2h-4z M82 56h2v4h-2z M72 58h2v2h-2z
+    M80 58h2v4h-2z M84 58h2v4h-2z M74 60h4v2h-4z M86 60h2v2h-2z"/>
+  <path fill="#3AAC61" d="M12 60h4v2h-4z M20 60h4v2h-4z M8 62h6v2h-6z M16 62h6v2h-6z M34 74h2v4h-2z M38 74h2v2h-2z
+    M24 76h2v4h-2z M28 76h6v2h-6z M36 76h2v2h-2z M26 78h2v2h-2z M32 78h2v2h-2z M54 60h2v4h-2z
+    M40 62h4v2h-4z M48 62h6v2h-6z M56 76h6v2h-6z M66 76h4v4h-4z M60 78h4v2h-4z M72 60h2v2h-2z
+    M78 60h2v4h-2z M82 60h2v4h-2z M74 62h4v2h-4z M80 62h2v2h-2z M84 62h2v2h-2z"/>
+  <path fill="#208357" d="M14 62h2v2h-2z M22 62h2v2h-2z M38 76h2v4h-2z M28 78h4v2h-4z M34 78h4v2h-4z M56 78h4v2h-4z
+    M64 78h2v2h-2z M70 78h2v2h-2z M72 62h2v2h-2z M86 62h2v2h-2z"/>
+  <path class="sublica-eyes" fill="#0B1511" d="M44 52h2v6h-2z M50 52h2v6h-2z"/>
+</svg>
