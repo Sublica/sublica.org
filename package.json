@@ -12,6 +12,7 @@
     "check": "node tools/check.mjs"
   },
   "devDependencies": {
+    "cf": "1.4.0",
     "esbuild": "0.28.2",
     "pactium": "0.8.4",
     "prettier": "3.9.0",
