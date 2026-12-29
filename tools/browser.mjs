@@ -612,6 +612,25 @@ try {
     await action('[data-send="stars"]')
     await wait('[data-phase=reply]')
     await assertWidth()
+    if (width <= 390) {
+      assert(
+        await p.$eval('.reply .messages', (row) => {
+          const [back, stamp] = [...row.children].map((button) => button.getBoundingClientRect())
+          return (
+            back.top === stamp.top && back.right < stamp.left && back.height >= 44 && stamp.height >= 44
+          )
+        }),
+        'Keep both radio actions on one row with room to tap',
+      )
+      assert(
+        await p.$eval('.directory', (directory) =>
+          [...directory.querySelectorAll('.description p')].every(
+            (p) => p.clientHeight <= 2 * parseFloat(getComputedStyle(p).lineHeight) + 1,
+          ),
+        ),
+        'Project descriptions should fit in two lines on phones',
+      )
+    }
     await action('[data-return]')
     await wait('.meteors i')
     await titleVisible()
@@ -623,6 +642,15 @@ try {
       await p.waitForSelector('.invite[aria-hidden=true]')
       await noRoom()
     }
+    await action('.menu-toggle')
+    await action('.how')
+    await wait('.help')
+    if (width <= 390)
+      assert(
+        await p.$eval('.help', (el) => el.scrollHeight <= el.clientHeight + 1),
+        'The full help panel should fit on phones',
+      )
+    await close()
     await action('.menu-toggle')
     await action('.season-btn')
     await wait('.weather')
@@ -652,12 +680,7 @@ try {
         'Cordinary',
         'BadTower.js',
       ])
-      const labs = [
-        'Who can post a notice?',
-        'Was the letter changed?',
-        'Tower radio',
-        'Can a letter wait?',
-      ]
+      const labs = ['Who can post?', 'One word changed', 'Radio link', 'Can a letter wait?']
       for (const [i, name] of labs.entries()) {
         const trigger = '[data-lab="' + i + '"]'
         await action(trigger + ' canvas')

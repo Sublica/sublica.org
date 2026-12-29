@@ -471,3 +471,16 @@ dialog.tower {
     margin: 0;
   }
 }
+
+@media (max-width: 550px) {
+  html:lang(en) .tower .messages {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: stretch;
+  }
+  html:lang(en) .tower .messages button {
+    min-width: 0;
+    padding-inline: 6px;
+  }
+}
