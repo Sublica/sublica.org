@@ -1,11 +1,13 @@
 import { equip, gear } from './art/gear.js'
 import { showReply } from './signal.js'
 import './site.css'
+import './directory.css'
 import './rooms.css'
 import { projects, stops, skins, org, arrow, link } from './projects.js'
 import { state, count, save } from './progress.js'
 import { climate, seasons } from './engine.js'
-import { word } from './art/word.js'
+import { island, riverbank } from './art/islands.js'
+import { word, title } from './art/word.js'
 import { paint } from './art/landscape.js'
 import { particles } from './art/weather.js'
 import { createRooms } from './rooms.js'
@@ -43,7 +45,19 @@ const inns = projects
 const rows = projects
   .map(
     (p, i) =>
-      `<li><div><h3>${p.name}</h3><p>${p.about}</p></div><div class="resources">${link(i, true)}${link(i)}<button class="demo" data-lab="${i}">体验${p.building} ${forward}</button></div></li>`,
+      `<li>
+        <div class="description"><h3>${title(p.name)}</h3><p>${p.about}</p></div>
+        <div class="resources">
+          ${link(i, true)}${link(i)}
+          <button class="demo" data-lab="${i}">
+            <span class="islet" aria-hidden="true">
+              <canvas width="88" height="62"></canvas>
+              ${candy(state.form, 0, p.gear)}
+            </span>
+            <span class="start">体验${p.building}<svg width="14" height="14" viewBox="0 0 7 7" aria-hidden="true"><path fill="currentColor" d="M1 0h2v1h1v1h1v1h1v1H5v1H4v1H3v1H1V6h1V5h1V4h1V3H3V2H2V1H1z"/></svg></span>
+          </button>
+        </div>
+      </li>`,
   )
   .join('')
 $('#site').innerHTML = `
@@ -74,11 +88,14 @@ $('#site').innerHTML = `
   <a class="github" target="_blank" rel="noopener" href="${org}">GitHub ${arrow}</a>
  </nav>
 </section>
+<div class="downstream">
+<canvas class="banks" aria-hidden="true"></canvas>
 <section class="directory" id="projects" aria-labelledby="projects-title">
- <header><h2 id="projects-title">开源项目</h2><p>Sublica 是一个开源社区，维护智能体内核、证明工具和通信协议。</p></header>
+ <header><h2 id="projects-title">${title('开源项目')}</h2><p>智能体内核、证明工具与通信协议</p></header>
  <ul>${rows}</ul>
 </section>
-<footer class="end"><a class="brand" href="#ferry"><img src="${skins[0]}" alt="">Sublica</a><a href="#ferry">回到渡口</a><a href="${org}" target="_blank" rel="noopener">GitHub ${arrow}</a></footer>`
+<footer class="end"><a class="brand" href="#ferry"><img src="${skins[0]}" alt="">${title('Sublica')}</a><a href="#ferry">回到渡口</a><a href="${org}" target="_blank" rel="noopener">GitHub ${arrow}</a></footer>
+</div>`
 
 const world = $('.world'),
   player = $('.player'),
@@ -143,14 +160,18 @@ function refresh() {
   const initial = !sky
   sky = next
   world.classList.toggle('night', sky.night)
-  const face = player.querySelector('.face')
   const type = tile(state.form, sky.skin)
-  if (face.src !== type) face.src = type
-  player.querySelector('.cube').dataset.form = state.form
+  document.querySelectorAll('.player .cube, .islet .cube').forEach((cube) => {
+    const face = cube.querySelector('.face')
+    if (face.src !== type) face.src = type
+    cube.dataset.form = state.form
+  })
   updateCarry()
   $('[data-album] small').textContent = count() + ' / 4'
   $('.season-btn small').textContent = seasons[sky.season] + (sky.night ? '夜' : '日')
   if (changed) {
+    document.querySelectorAll('.demo canvas').forEach((canvas, i) => island(canvas, i, sky))
+    riverbank($('.banks'), sky)
     particles($('.air'), sky)
     redraw(!initial)
   }
@@ -241,6 +262,7 @@ menu.onclick = (e) => {
   if (b.classList.contains('how')) rooms.help()
 }
 new ResizeObserver(() => redraw()).observe(world)
+new ResizeObserver(() => riverbank($('.banks'), sky)).observe($('.downstream'))
 function checkTime() {
   if (!document.hidden) refresh()
 }

@@ -601,10 +601,7 @@ body:has(dialog[open]) .world * {
   animation-play-state: paused;
 }
 .primary,
-.link,
-.brand,
-.end a,
-.demo {
+.link {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -627,15 +624,11 @@ body:has(dialog[open]) .world * {
 .primary:active {
   transform: scale(0.97);
 }
-.link,
-.demo,
-.end a {
+.link {
   min-height: 44px;
   font-size: 15px;
 }
-.link:hover,
-.demo:hover,
-.end a:hover {
+.link:hover {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
@@ -643,77 +636,7 @@ body:has(dialog[open]) .world * {
   width: 15px;
   height: 15px;
 }
-.directory {
-  padding: clamp(70px, 12vw, 180px) var(--edge);
-  color: #173327;
-  background: #f5f5e9;
-}
-.directory header,
-.directory ul {
-  max-width: 1100px;
-  margin: auto;
-}
-.directory h2 {
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  font-size: clamp(32px, 4.5vw, 56px);
-}
-.directory p {
-  font-size: 16px;
-  line-height: 1.75;
-  color: #425746;
-  margin-top: 12px;
-  text-wrap: pretty;
-}
-.directory ul {
-  margin-top: 54px;
-  list-style: none;
-}
-.directory li,
-.end,
-.resources {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-}
-.directory li {
-  padding: 40px 0;
-  border-top: 1px solid #c6cfbb;
-  justify-content: space-between;
-}
-.directory li h3 {
-  font-size: clamp(24px, 2.6vw, 35px);
-  letter-spacing: -0.035em;
-}
-.resources {
-  white-space: nowrap;
-}
-.demo {
-  color: #236639;
-  font-weight: 600;
-}
-.demo svg {
-  width: 16px;
-}
-.end {
-  padding: 26px var(--edge);
-}
-.end .brand {
-  letter-spacing: -0.035em;
-  font-size: 23px;
-  font-weight: 650;
-  margin-right: auto;
-}
-.brand img {
-  width: 38px;
-}
 @media (max-width: 850px) {
-  .directory li {
-    flex-direction: column;
-    align-items: start;
-    gap: 16px;
-    padding: 30px 0;
-  }
   .lettering {
     width: clamp(175px, 49cqw, 44cqh);
   }
@@ -740,28 +663,6 @@ body:has(dialog[open]) .world * {
     min-height: 46px;
     gap: 9px;
     padding: 10px 16px;
-  }
-  .directory {
-    padding-inline: 24px;
-  }
-  .directory ul {
-    margin-top: 32px;
-  }
-  .resources,
-  .end {
-    gap: 19px;
-  }
-  .resources a,
-  .resources button,
-  .end a {
-    font-size: 14px;
-  }
-  .end .brand {
-    font-size: 18px;
-    gap: 3px;
-  }
-  .brand img {
-    width: 30px;
   }
 }
 @media (max-height: 510px) {

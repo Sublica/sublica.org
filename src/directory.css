@@ -1,0 +1,368 @@
+/* Continue the last band of river under the bridge, even when the camera pans. */
+.world,
+.downstream {
+  --water: #0a332f;
+}
+.world.night,
+.night + .downstream {
+  --water: #06171e;
+}
+.world::after {
+  content: '';
+  position: absolute;
+  inset: 96% 0 0;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--water));
+}
+.downstream {
+  --copy: #bfd9c8;
+  --channels: #356558;
+  --island: 194px;
+  position: relative;
+  isolation: isolate;
+  padding-inline: 6vw;
+  background: var(--water);
+  color: #f6f6d8;
+}
+.night + .downstream {
+  --copy: #bdd3d4;
+  --channels: #264750;
+}
+.downstream canvas {
+  image-rendering: pixelated;
+}
+.banks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+.directory,
+.end {
+  max-width: 1040px;
+  margin: auto;
+}
+.directory {
+  padding: clamp(68px, 7vw, 110px) 0 52px;
+}
+.directory header {
+  text-align: center;
+  margin-bottom: clamp(22px, 3.8vw, 54px);
+}
+.directory h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  color: #deff99;
+  filter: drop-shadow(0 4px #225248);
+}
+.directory h2 svg {
+  height: 45px;
+}
+.directory h2::before,
+.directory h2::after {
+  content: '';
+  width: 16px;
+  height: 20px;
+  background: #ffd87b;
+  clip-path: polygon(
+    40% 0,
+    60% 0,
+    60% 30%,
+    80% 30%,
+    80% 40%,
+    100% 40%,
+    100% 60%,
+    80% 60%,
+    80% 70%,
+    60% 70%,
+    60% 100%,
+    40% 100%,
+    40% 70%,
+    20% 70%,
+    20% 60%,
+    0 60%,
+    0 40%,
+    20% 40%,
+    20% 30%,
+    40% 30%
+  );
+}
+.directory p {
+  color: var(--copy);
+  font-size: 16px;
+  line-height: 1.75;
+  margin-top: 10px;
+  text-wrap: balance;
+}
+.directory header p {
+  margin: 24px auto 0;
+}
+.directory ul {
+  list-style: none;
+}
+.directory li {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--island) 1fr auto;
+  align-items: center;
+  gap: clamp(20px, 2.8vw, 44px);
+  padding-block: 28px;
+  min-height: 172px;
+}
+.directory li + li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 2px;
+  background: repeating-linear-gradient(to right, var(--channels) 0 6px, transparent 6px 12px);
+  opacity: 0.72;
+}
+.directory .description {
+  grid-column: 2;
+}
+.directory h3 {
+  color: #fffadd;
+  font: bold 30px/1 var(--mono);
+}
+.directory h3 svg {
+  height: 33px;
+}
+.resources,
+.end,
+.end a,
+.demo .start {
+  display: flex;
+  align-items: center;
+}
+.resources,
+.end {
+  gap: clamp(19px, 2.1vw, 36px);
+  white-space: nowrap;
+}
+.downstream a {
+  font-size: 15px;
+  font-weight: 500;
+  min-height: 44px;
+  gap: 7px;
+}
+.downstream .arrow {
+  width: 12px;
+  height: 12px;
+  color: var(--copy);
+}
+.downstream a:hover {
+  color: var(--lime);
+  text-decoration: none;
+}
+.islet {
+  position: absolute;
+  width: var(--island);
+  height: auto;
+  left: 0;
+  top: 50%;
+  transform: translateY(-53%);
+  transition: filter 220ms ease;
+}
+.islet canvas {
+  width: 100%;
+}
+.islet .cube {
+  position: absolute;
+  display: none;
+  left: 62%;
+  bottom: 27%;
+  width: clamp(16px, calc(var(--island) * 0.135), 26px);
+  pointer-events: none;
+}
+.demo:focus-visible .cube {
+  display: block;
+}
+@media (hover: hover) {
+  .demo:hover .cube {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .islet .cube {
+    animation: arrive 390ms both;
+  }
+}
+@keyframes arrive {
+  0% {
+    transform: translate(-75%, 0) scale(0.7);
+    opacity: 0;
+    animation-timing-function: ease-out;
+  }
+  42% {
+    transform: translate(-32%, -90%) scale(0.94, 1.08);
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  76% {
+    transform: scale(1.12, 0.82);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+.demo .start {
+  justify-content: center;
+  min-height: 46px;
+  min-width: 132px;
+  padding: 0 15px 3px;
+  gap: 10px;
+  color: #173923;
+  font-size: 15px;
+  font-weight: 650;
+  background: #d3f787;
+  box-shadow:
+    inset 0 3px #efffb3,
+    inset 0 -4px #76b85c;
+  clip-path: polygon(
+    0 5px,
+    5px 5px,
+    5px 0,
+    calc(100% - 5px) 0,
+    calc(100% - 5px) 5px,
+    100% 5px,
+    100% calc(100% - 5px),
+    calc(100% - 5px) calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    5px 100%,
+    5px calc(100% - 5px),
+    0 calc(100% - 5px)
+  );
+  transition:
+    transform 140ms var(--out),
+    background-color 160ms;
+}
+.demo:is(:hover, :focus-visible) .islet {
+  filter: brightness(1.15);
+}
+.demo:is(:hover, :focus-visible) .start {
+  background: #ebffa2;
+}
+.demo:active .start {
+  transform: translateY(2px);
+  box-shadow: inset 0 -2px #76b85c;
+}
+.end {
+  padding: 24px 0 36px;
+  color: var(--copy);
+}
+.end .brand {
+  margin-right: auto;
+  color: #e3fad9;
+}
+.brand svg {
+  height: 22px;
+  margin-top: 4px;
+}
+.brand img {
+  width: 36px;
+}
+@media (max-width: 1060px) {
+  .downstream {
+    --island: 150px;
+  }
+  .directory li {
+    min-height: 156px;
+  }
+  .directory h3 svg {
+    height: 27.5px;
+  }
+  .directory p {
+    font-size: 15px;
+  }
+}
+@media (max-width: 880px) {
+  .directory li {
+    grid-template-columns: var(--island) 1fr;
+    row-gap: 10px;
+    padding-block: 30px;
+  }
+  .resources {
+    grid-column: 2;
+  }
+  .resources .demo {
+    margin-left: auto;
+  }
+}
+@media (max-width: 610px) {
+  .downstream {
+    --island: clamp(96px, 29vw, 130px);
+    padding: 0 max(18px, 6vw);
+  }
+  .directory {
+    padding-block: 56px 26px;
+  }
+  .directory h2 {
+    gap: 16px;
+  }
+  .directory h2 svg {
+    height: 30px;
+  }
+  .directory h2::before,
+  .directory h2::after {
+    width: 12px;
+    height: 15px;
+  }
+  .directory header p {
+    margin-top: 18px;
+  }
+  .directory li {
+    --visual: calc(var(--island) * 62 / 88);
+    padding-block: 28px;
+    gap: 18px 14px;
+  }
+  .directory h3 svg {
+    height: 22px;
+    max-width: 100%;
+  }
+  .directory p {
+    font-size: 14px;
+    margin-top: 6px;
+    line-height: 1.65;
+  }
+  .directory .description {
+    min-width: 0;
+    min-height: var(--visual);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .islet {
+    top: calc(28px + var(--visual) / 2);
+  }
+  .resources {
+    grid-column: 1/-1;
+    gap: 16px;
+  }
+  .demo .start {
+    min-width: 116px;
+    gap: 6px;
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+  .downstream a {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .end {
+    gap: 14px;
+  }
+  .end .brand svg {
+    height: 16.5px;
+    margin-top: 3px;
+  }
+  .brand img {
+    width: 28px;
+  }
+}

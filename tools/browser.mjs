@@ -371,7 +371,12 @@ try {
     await click('[data-weather=season][value="' + k + '"]')
     assert.equal(await p.$eval('[data-weather=season][aria-pressed=true]', (b) => +b.value), k)
   }
+  const islandImages = () => p.$$eval('.islet canvas', (nodes) => nodes.map((c) => c.toDataURL()))
+  await click('[data-weather=night][value=true]')
+  const nightIslands = await islandImages()
+  assert.equal(new Set(nightIslands).size, 4)
   await click('[data-weather=night][value=false]')
+  assert((await islandImages()).every((image, i) => image !== nightIslands[i]))
   await click('[data-weather=wet][value=true]')
   await wait('.air.snow')
 
@@ -585,6 +590,41 @@ try {
     await action('[data-run]')
     await wait('#result.negative')
     await close()
+
+    if (width === 320 || width === 390 || width === 1280) {
+      await action('.menu-toggle')
+      await action('.menu a[href="#projects"]')
+      await p.waitForFunction(
+        () => document.querySelector('.directory').getBoundingClientRect().top <= 1,
+      )
+      await assertWidth()
+      assert.deepEqual(await p.$$eval('.directory h3', (nodes) => nodes.map((n) => n.textContent)), [
+        'Orditela',
+        'Pactium',
+        'Cordinary',
+        'BadTower.js',
+      ])
+      const labs = ['谁能发出开船通知？', '这封信改过吗？', '双塔电台', '朋友离线，信能寄到吗？']
+      for (const [i, name] of labs.entries()) {
+        const trigger = '[data-lab="' + i + '"]'
+        await action(trigger + ' canvas')
+        await wait('.lab[open]')
+        assert.equal(await p.$eval('#room-title', (n) => n.textContent), name)
+        await close()
+        if (width === 1280) {
+          await p.hover(trigger)
+          await wait(trigger + ' .cube')
+          await p.focus(trigger)
+          await p.keyboard.press('Enter')
+          await wait('.lab[open]')
+          assert.equal(await p.$eval('#room-title', (n) => n.textContent), name)
+          await close()
+        }
+      }
+      await action('.end .brand')
+      await p.waitForFunction(() => scrollY === 0)
+      await titleVisible()
+    }
   }
 
   await p.setViewport({ width: 811, height: 828 })
@@ -623,7 +663,7 @@ try {
   assert.match(await p.$eval('dialog footer', (n) => n.textContent), /本次进度/)
   assert.deepEqual(errors, [])
   console.log(
-    'Browser checks passed for inline loadout, expressions, shortcuts, mouse and touch drag, equipment changes, inventory and character targets, persistent title, signal matching, both replies, free exploration, proximity, retargeting, manual entry, labs, album, weather, postcard, mobile layouts, keyboard and file export.',
+    'Browser checks passed for inline loadout, expressions, shortcuts, mouse and touch drag, equipment changes, inventory and character targets, persistent title, signal matching, both replies, free exploration, proximity, retargeting, manual entry, labs, album, weather, postcard, mobile layouts, project islands, keyboard and file export.',
   )
 } catch (e) {
   console.error(errors, await pInfo())
