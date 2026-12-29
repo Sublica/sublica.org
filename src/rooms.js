@@ -1,17 +1,18 @@
+import { ui } from './language.js'
 import { loadoutMarkup, mountLoadout } from './loadout.js'
 import './gear.css'
 import { stationMarkup, connect } from './signal.js'
-import { candy, forms } from './art/cube.js'
-import { projects, skins, link, skinNames } from './projects.js'
+import { candy } from './art/cube.js'
+import { projects, skins, link } from './projects.js'
 import { diagram } from './art/diagram.js'
 import { postcard } from './art/postcard.js'
 import { stamp } from './art/stamp.js'
-import { experiment, climate, seasons } from './engine.js'
+import { experiment, climate } from './engine.js'
 import { state, count, save, persistent } from './progress.js'
 const el = (id) => document.getElementById(id)
 
-const proof = __DEMO_PROOF__
-const closeButton = '<button class="close" aria-label="返回渡口" data-close>×</button>'
+const proofs = __DEMO_PROOFS__
+const closeButton = () => '<button class="close" aria-label="' + ui.back + '" data-close>×</button>'
 const print = (i) =>
   '<div class="postage"><div><img alt="" src="' +
   skins[i] +
@@ -41,7 +42,7 @@ export function createRooms({ refresh, visit, stop, illuminate, atStation }) {
     stop()
     live++
     dialog.className = cls
-    dialog.innerHTML = closeButton + content
+    dialog.innerHTML = closeButton() + content
     if (!dialog.open) dialog.showModal()
     if (swapped && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       dialog.animate(
@@ -132,8 +133,8 @@ export function createRooms({ refresh, visit, stop, illuminate, atStation }) {
 
   function laboratory(i) {
     current = i
-    const p = projects[i]
-    if (p.room === 'radio') {
+    const p = ui.stations[i]
+    if (projects[i].room === 'radio') {
       open('lab tower', stationMarkup())
       endRadio = connect(
         dialog,
@@ -164,7 +165,7 @@ export function createRooms({ refresh, visit, stop, illuminate, atStation }) {
         p.run +
         '</button>' +
         '<footer><small>' +
-        p.name +
+        projects[i].name +
         ' · ' +
         p.note +
         '</small>' +
@@ -185,7 +186,7 @@ export function createRooms({ refresh, visit, stop, illuminate, atStation }) {
     b.setAttribute('aria-busy', 'true')
     const trial = game.done === 0
     try {
-      const [ok, title, body] = game.pending ?? (await game.operate(trial, proof))
+      const [ok, title, body] = game.pending ?? (await game.operate(trial, proofs[ui.lang]))
       if (token !== live || !dialog.open) return
       if (ok === trial) throw Error('Unexpected outcome')
       game.pending = [ok, title, body]
@@ -219,21 +220,18 @@ export function createRooms({ refresh, visit, stop, illuminate, atStation }) {
           atStation(current)
           state.collected[current] = true
           refresh()
-          b.innerHTML = '<img alt="" src="' + skins[current] + '"/>查看' + skinNames[current] + '邮票'
+          b.innerHTML = '<img alt="" src="' + skins[current] + '"/>' + ui.viewStamp(ui.skins[current])
           save()
         } catch (error) {
           state.collected[current] = before
           throw error
         }
-      } else b.textContent = projects[current].alt
+      } else b.textContent = ui.stations[current].alt
       game.pending = null
       game.done++
     } catch {
       if (token !== live || !dialog.open) return
-      el('result').textContent =
-        current === 1 && !game.pending
-          ? '无法验签。请用支持 Ed25519 的新版浏览器打开。'
-          : '这次没有成功，请重试。'
+      el('result').textContent = current === 1 && !game.pending ? ui.unsupported : ui.retry
     } finally {
       b.removeAttribute('aria-busy')
       game.busy = false
@@ -243,10 +241,11 @@ export function createRooms({ refresh, visit, stop, illuminate, atStation }) {
     open(
       'help',
       backLink(profile) +
-        '<h2 id="room-title" tabindex="-1">逛逛渡口</h2>' +
-        '<p>点桥面跳到那里，点天空或河面原地跳。靠近建筑，点气泡进门。</p>' +
-        '<p>点青糖或背包查看物品。点选道具、拖到装备栏，或按数字键 1–5 换装。</p>' +
-        '<dl><dt>左右移动</dt><dd>←　→</dd><dt>跳跃</dt><dd>空格</dd><dt>进门</dt><dd>E</dd><dt>返回</dt><dd>Esc</dd></dl><button class="primary" data-close>回到桥上</button>',
+        `
+      <h2 id="room-title" tabindex="-1">${ui.exploring}</h2>
+      <p>${ui.moveHelp}</p><p>${ui.gearHelp}</p>
+      <dl>${ui.controls.map(([action, key]) => `<dt>${action}</dt><dd>${key}</dd>`).join('')}</dl>
+      <button class="primary" data-close>${ui.bridge}</button>`,
     )
   }
   async function showCard(i) {
@@ -257,20 +256,14 @@ export function createRooms({ refresh, visit, stop, illuminate, atStation }) {
       if (live !== token || !dialog.open) return
       open(
         'album card',
-        '<h2 id="room-title" tabindex="-1">' +
-          projects[i].building +
-          '来信</h2><img alt="' +
-          skinNames[i] +
-          '渡口明信片" src="' +
-          image +
-          '"><footer><button class="link" data-back>← 邮册</button><a class="next" download="Sublica-' +
-          projects[i].name +
-          '-postcard.png" href="' +
-          image +
-          '">保存明信片 ↓</a></footer>',
+        `
+        <h2 id="room-title" tabindex="-1">${ui.cardTitle(ui.stations[i].building)}</h2>
+        <img alt="${ui.cardAlt(ui.skins[i])}" src="${image}">
+        <footer><button class="link" data-back>${ui.albumBack}</button>
+        <a class="next" download="Sublica-${projects[i].name}-postcard.png" href="${image}">${ui.saveCard}</a></footer>`,
       )
     } catch {
-      if (token === live) dialog.querySelector('footer small').textContent = '明信片生成失败，请重试。'
+      if (token === live) dialog.querySelector('footer small').textContent = ui.cardError
     }
   }
   function album(i = state.collected.findIndex(Boolean)) {
@@ -287,7 +280,7 @@ export function createRooms({ refresh, visit, stop, illuminate, atStation }) {
           '="' +
           k +
           '" aria-label="' +
-          (earned(k) ? '查看来信 ' : '进入实验室 ') +
+          (earned(k) ? ui.viewCard : ui.visitLab) +
           p.name +
           '">' +
           print(k) +
@@ -295,11 +288,10 @@ export function createRooms({ refresh, visit, stop, illuminate, atStation }) {
           '<b>' +
           p.name +
           '</b><span>' +
-          skinNames[k] +
-          (earned(k) ? '明信片' : ' · 去收集') +
+          ui.cardLabel(ui.skins[k], earned(k)) +
           '</span></button>' +
           (earned(k)
-            ? '<button class="wear" data-wear="' + k + '">换成' + skinNames[k] + '</button>'
+            ? '<button class="wear" data-wear="' + k + '">' + ui.wear(ui.skins[k]) + '</button>'
             : '') +
           '</article>',
       )
@@ -308,21 +300,19 @@ export function createRooms({ refresh, visit, stop, illuminate, atStation }) {
       'album',
       backLink(panelOrigin) +
         '<h2 id="room-title" tabindex="-1">' +
-        (done === 4 ? '四封信，都到啦。' : '渡口邮册　' + done + ' / 4') +
+        (done === 4 ? ui.complete : ui.albumCount(done)) +
         '</h2><p class="intro">' +
-        (done === 4
-          ? '点一枚邮票，把此刻的渡口印在明信片上。'
-          : '选一枚邮票去探索，已盖章的可以做成明信片。') +
+        (done === 4 ? ui.completeIntro : ui.albumIntro) +
         '</p><div class="collection">' +
         items +
         '</div><footer><small>' +
-        (persistent ? '邮票保存在这个浏览器中。' : '当前浏览器仅能保留本次进度。') +
+        (persistent ? ui.saved : ui.temporary) +
         '</small><button class="next" ' +
         (done === 4
           ? 'data-close'
           : 'data-visit="' + [1, 2, 3, 4].map((k) => (k + i) % 4).find((k) => !earned(k)) + '"') +
         '>' +
-        (done === 4 ? '回到渡口' : '下一站 →') +
+        (done === 4 ? ui.back : ui.next) +
         '</button></footer>',
     )
   }
@@ -337,7 +327,9 @@ export function createRooms({ refresh, visit, stop, illuminate, atStation }) {
   }
   function backLink(profile) {
     return profile
-      ? '<button class="back-link" data-profile aria-label="返回角色面板"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M13 3l-7 7 7 7" stroke="currentColor" stroke-width="1.8"/></svg></button>'
+      ? '<button class="back-link" data-profile aria-label="' +
+          ui.backProfile +
+          '"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M13 3l-7 7 7 7" stroke="currentColor" stroke-width="1.8"/></svg></button>'
       : ''
   }
   function weather(profile = false) {
@@ -356,12 +348,14 @@ export function createRooms({ refresh, visit, stop, illuminate, atStation }) {
       'weather',
       backLink(profile) +
         '<h2 id="room-title" tabindex="-1">' +
-        (profile ? '四季与天气' : '场景与皮肤') +
+        (profile ? ui.seasonsTitle : ui.style) +
         '</h2>' +
         (profile
           ? ''
-          : '<fieldset class="forms"><legend>形象</legend>' +
-            Object.entries(forms)
+          : '<fieldset class="forms"><legend>' +
+            ui.look +
+            '</legend>' +
+            Object.entries(ui.forms)
               .map(
                 ([form, label]) =>
                   '<button data-form-choice="' +
@@ -375,26 +369,26 @@ export function createRooms({ refresh, visit, stop, illuminate, atStation }) {
               .join('') +
             '</fieldset>') +
         group(
-          '时节',
+          ui.season,
           'season',
-          seasons.map((s, k) => [s, k]),
+          ui.seasons.map((s, k) => [s, k]),
         ) +
-        group('天色', 'night', [
-          ['白天', false],
-          ['夜晚', true],
+        group(ui.lighting, 'night', [
+          [ui.day, false],
+          [ui.night, true],
         ]) +
-        group('天气', 'wet', [
-          ['晴朗', false],
-          ['雨雪', true],
+        group(ui.weather, 'wet', [
+          [ui.clear, false],
+          [ui.wet, true],
         ]) +
         (profile
           ? ''
           : group(
-              '纹理',
+              ui.texture,
               'skin',
-              skinNames.map((name, k) => [name, k]),
+              ui.skins.map((name, k) => [name, k]),
             )) +
-        '<p>切换时节或天气后，青糖会随场景变色。</p><footer><button class="link" data-weather="auto">跟随本地时间</button><button class="primary" data-close>回到渡口</button></footer>',
+        `<p>${ui.sceneryHint}</p><footer><button class="link" data-weather="auto">${ui.followTime}</button><button class="primary" data-close>${ui.back}</button></footer>`,
     )
     updateWeather()
   }

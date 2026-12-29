@@ -1,11 +1,12 @@
-import { equip, gear } from './art/gear.js'
+import { ui, setLanguage } from './language.js'
+import { equip } from './art/gear.js'
 import { showReply } from './signal.js'
 import './site.css'
 import './directory.css'
 import './rooms.css'
 import { projects, stops, skins, org, arrow, link } from './projects.js'
 import { state, count, save } from './progress.js'
-import { climate, seasons } from './engine.js'
+import { climate } from './engine.js'
 import { island, riverbank } from './art/islands.js'
 import { word, title } from './art/word.js'
 import { paint } from './art/landscape.js'
@@ -16,7 +17,6 @@ import { candy, tile } from './art/cube.js'
 import { river } from './art/river.js'
 
 const $ = (q) => document.querySelector(q)
-const invitations = ['试着发布开船通知', '查查信有没有被改过', '让双塔接通信号', '给离线的朋友寄信']
 const icon = (path) =>
   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">' +
   path +
@@ -38,15 +38,16 @@ const click = icon(
 )
 const inns = projects
   .map(
-    (p, i) =>
-      `<button class="stop" style="left:${stops[i]}%;--height:${[14, 15, 14, 21][i]}%" data-stop="${i}" aria-label="走近${p.building}"><i></i></button>`,
+    (_, i) =>
+      `<button class="stop" style="left:${stops[i]}%;--height:${[14, 15, 14, 21][i]}%" data-stop="${i}"><i></i></button>`,
   )
   .join('')
-const rows = projects
-  .map(
-    (p, i) =>
-      `<li>
-        <div class="description"><h3>${title(p.name)}</h3><p>${p.about}</p></div>
+const rows = () =>
+  projects
+    .map(
+      (p, i) =>
+        `<li>
+        <div class="description"><h3>${title(p.name)}</h3><p>${ui.stations[i].about}</p></div>
         <div class="resources">
           ${link(i, true)}${link(i)}
           <button class="demo" data-lab="${i}">
@@ -54,14 +55,14 @@ const rows = projects
               <canvas width="88" height="62"></canvas>
               ${candy(state.form, 0, p.gear)}
             </span>
-            <span class="start">体验${p.building}<svg width="14" height="14" viewBox="0 0 7 7" aria-hidden="true"><path fill="currentColor" d="M1 0h2v1h1v1h1v1h1v1H5v1H4v1H3v1H1V6h1V5h1V4h1V3H3V2H2V1H1z"/></svg></span>
+            <span class="start">${ui.stations[i].visit}<svg width="14" height="14" viewBox="0 0 7 7" aria-hidden="true"><path fill="currentColor" d="M1 0h2v1h1v1h1v1h1v1H5v1H4v1H3v1H1V6h1V5h1V4h1V3H3V2H2V1H1z"/></svg></span>
           </button>
         </div>
       </li>`,
-  )
-  .join('')
+    )
+    .join('')
 $('#site').innerHTML = `
-<section class="world" tabindex="-1" id="ferry" aria-label="Sublica 渡口">
+<section class="world" tabindex="-1" id="ferry">
  <div class="stage">
    <canvas class="sky" aria-hidden="true"></canvas>
    ${river}
@@ -75,26 +76,30 @@ $('#site').innerHTML = `
  </div>
  <div class="reply-fx meteors" aria-hidden="true"></div>
  <div class="air" aria-hidden="true"></div>
- <h1>${word()}<span class="sr">智能体内核与通信协议的开源社区</span></h1>
+ <h1>${word()}<span class="sr"></span></h1>
  <button id="enter" class="invite" aria-hidden="true" tabindex="-1"><span></span>${forward}</button>
- <div class="hint" aria-hidden="true">${click}点桥面，跳过去</div>
- <button class="menu-toggle" aria-expanded="false" aria-controls="nav" aria-label="打开菜单"><i></i><i></i></button>
- <nav class="menu" id="nav" aria-label="渡口菜单" hidden>
-  <a href="#projects">${book}项目与文档</a>
-  <button data-album>${mail}我的邮册<small></small></button>
-  <button class="gear-btn">${caseIcon}储物箱<small></small></button>
-  <button class="season-btn">${sun}场景与皮肤<small></small></button>
-  <button class="how">${keyboard}怎么玩</button>
+ <div class="hint" aria-hidden="true">${click}<span></span></div>
+ <button class="menu-toggle" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
+ <nav class="menu" id="nav" hidden>
+  <div class="languages" role="group">
+   <button type="button" data-lang="en" lang="en">English</button>
+   <button type="button" data-lang="zh-CN" lang="zh-CN">简体中文</button>
+  </div>
+  <a href="#projects">${book}<span data-copy="directory"></span></a>
+  <button data-album>${mail}<span data-copy="album"></span><small></small></button>
+  <button class="gear-btn">${caseIcon}<span data-copy="inventory"></span><small></small></button>
+  <button class="season-btn">${sun}<span data-copy="style"></span><small></small></button>
+  <button class="how">${keyboard}<span data-copy="help"></span></button>
   <a class="github" target="_blank" rel="noopener" href="${org}">GitHub ${arrow}</a>
  </nav>
 </section>
 <div class="downstream">
 <canvas class="banks" aria-hidden="true"></canvas>
 <section class="directory" id="projects" aria-labelledby="projects-title">
- <header><h2 id="projects-title">${title('开源项目')}</h2><p>智能体内核、证明工具与通信协议</p></header>
- <ul>${rows}</ul>
+ <header><h2 id="projects-title"></h2><p><span data-copy="subtitle"></span></p></header>
+ <ul></ul>
 </section>
-<footer class="end"><a class="brand" href="#ferry"><img src="${skins[0]}" alt="">${title('Sublica')}</a><a href="#ferry">回到渡口</a><a href="${org}" target="_blank" rel="noopener">GitHub ${arrow}</a></footer>
+<footer class="end"><a class="brand" href="#ferry"><img src="${skins[0]}" alt="">${title('Sublica')}</a><a href="#ferry"><span data-copy="back"></span></a><a href="${org}" target="_blank" rel="noopener">GitHub ${arrow}</a></footer>
 </div>`
 
 const world = $('.world'),
@@ -105,8 +110,8 @@ const stopsUI = Array.from(document.querySelectorAll('[data-stop]'))
 function updateCarry() {
   const item = state.equipment
   equip(player.querySelector('.cube'), item)
-  $('.gear-btn small').textContent = state.form !== 'courier' ? '未携带' : gear[item].name
-  player.querySelector('.open-gear').setAttribute('aria-label', '打开储物箱，当前携带' + gear[item].name)
+  $('.gear-btn small').textContent = state.form !== 'courier' ? ui.empty : ui.items[item]
+  player.querySelector('.open-gear').setAttribute('aria-label', ui.openGear(ui.items[item]))
 }
 function atStation(i) {
   const item = projects[i].gear
@@ -154,7 +159,32 @@ function redraw(smooth = false) {
   paint(skyLayer, sky)
   placePrompt()
 }
-function refresh() {
+// Keep the active bridge, camera and menu controls in place while translating.
+function applyLanguage() {
+  document.documentElement.lang = ui.lang
+  document.title = ui.title
+  $('meta[name="description"]').content = ui.description
+  $('meta[property="og:title"]').content = ui.title
+  $('meta[property="og:locale"]').content = ui.locale
+  $('meta[property="og:description"]').content = ui.share
+  $('meta[property="og:image:alt"]').content = ui.image
+  $('.skip').textContent = ui.skip
+  world.setAttribute('aria-label', ui.ferry)
+  $('.world h1 .sr').textContent = ui.tagline
+  $('.hint span').textContent = matchMedia('(pointer: coarse)').matches ? ui.touchHint : ui.hint
+  $('.actor').setAttribute('aria-label', ui.profile)
+  toggle.setAttribute('aria-label', menu.hidden ? ui.openMenu : ui.closeMenu)
+  menu.setAttribute('aria-label', ui.menu)
+  $('.languages').setAttribute('aria-label', ui.language)
+  for (const b of menu.querySelectorAll('[data-lang]'))
+    b.setAttribute('aria-pressed', String(ui.lang === b.dataset.lang))
+  for (const el of document.querySelectorAll('[data-copy]')) el.textContent = ui[el.dataset.copy]
+  $('#projects-title').innerHTML = title(ui.projects)
+  $('.directory ul').innerHTML = rows()
+  approach(current)
+  refresh(true)
+}
+function refresh(newDirectory = false) {
   const next = climate(state.weather)
   const changed = !sky || next.night !== sky.night || next.season !== sky.season || next.wet !== sky.wet
   const initial = !sky
@@ -168,9 +198,10 @@ function refresh() {
   })
   updateCarry()
   $('[data-album] small').textContent = count() + ' / 4'
-  $('.season-btn small').textContent = seasons[sky.season] + (sky.night ? '夜' : '日')
-  if (changed) {
+  $('.season-btn small').textContent = ui.scene(ui.seasons[sky.season], sky.night)
+  if (newDirectory || changed)
     document.querySelectorAll('.demo canvas').forEach((canvas, i) => island(canvas, i, sky))
+  if (changed) {
     riverbank($('.banks'), sky)
     particles($('.air'), sky)
     redraw(!initial)
@@ -190,13 +221,13 @@ function approach(i) {
   current = i
   stopsUI.forEach((button, k) => {
     button.classList.toggle('near', i === k)
-    button.setAttribute('aria-label', k === i ? invitations[k] : '走近' + projects[k].building)
+    button.setAttribute('aria-label', k === i ? ui.stations[k].invite : ui.walk(ui.stations[k].building))
   })
   invite.setAttribute('aria-hidden', String(i < 0))
   invite.tabIndex = i < 0 ? -1 : 0
   if (i < 0) return
   hideHint()
-  invite.querySelector('span').textContent = invitations[i]
+  invite.querySelector('span').textContent = ui.stations[i].invite
   placePrompt()
 }
 function enter(i) {
@@ -221,7 +252,10 @@ stopsUI.forEach((b, i) => {
   }
 })
 invite.onclick = () => enter(current)
-document.querySelectorAll('[data-lab]').forEach((b, i) => (b.onclick = () => rooms.laboratory(i)))
+$('.directory').onclick = (event) => {
+  const button = event.target.closest('[data-lab]')
+  if (button) rooms.laboratory(Number(button.dataset.lab))
+}
 const menu = $('.menu'),
   toggle = $('.menu-toggle')
 document.querySelectorAll('a[href="#ferry"]').forEach((a) => (a.onclick = walking.home))
@@ -231,7 +265,7 @@ function setMenu(open, focus = false) {
     hideHint()
   }
   toggle.setAttribute('aria-expanded', String(open))
-  toggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单')
+  toggle.setAttribute('aria-label', open ? ui.closeMenu : ui.openMenu)
   menu.hidden = !open
   if (focus) toggle.focus({ preventScroll: true })
 }
@@ -255,6 +289,14 @@ document.addEventListener('keydown', (e) => {
 menu.onclick = (e) => {
   const b = e.target.closest('button,a')
   if (!b) return
+  if (b.dataset.lang) {
+    if (ui.lang !== b.dataset.lang) {
+      setLanguage(b.dataset.lang)
+      applyLanguage()
+      save()
+    }
+    return
+  }
   setMenu(false, b.tagName === 'BUTTON')
   if (b.hasAttribute('data-album')) rooms.album()
   if (b.classList.contains('gear-btn')) rooms.equipment()
@@ -285,4 +327,4 @@ nextChange()
 new IntersectionObserver(([entry]) =>
   world.classList.toggle('offscreen', !entry.isIntersecting),
 ).observe(world)
-refresh()
+applyLanguage()

@@ -99,11 +99,10 @@ const lantern = [
   '.....#########..',
 ]
 
-function prop(name, rows, attachment = 0) {
+function prop(rows, attachment = 0) {
   // The inventory shows just the prop, without the concealed part of its strap.
   const icon = sprite(rows, colors)
   return {
-    name,
     icon,
     swatch: attachment
       ? sprite(
@@ -114,11 +113,11 @@ function prop(name, rows, attachment = 0) {
   }
 }
 export const gear = {
-  mail: prop('邮包', satchel, 3),
-  key: prop('铜钥匙', brassKey, 6),
-  lens: prop('放大镜', glass, 2),
-  radio: prop('电台', radio, 3),
-  lantern: prop('提灯', lantern, 4),
+  mail: prop(satchel, 3),
+  key: prop(brassKey, 6),
+  lens: prop(glass, 2),
+  radio: prop(radio, 3),
+  lantern: prop(lantern, 4),
 }
 
 // Keep the outer pivot and its facing intact when swapping the pixel drawing.

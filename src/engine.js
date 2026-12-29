@@ -1,5 +1,5 @@
+import { ui } from './language.js'
 export const clamp = (x, min, max) => Math.max(min, Math.min(x, max))
-export const seasons = ['春', '夏', '秋', '冬']
 export function climate(settings, now = new Date()) {
   const season = settings.season ?? Math.floor(((now.getMonth() + 10) % 12) / 3)
   const night = settings.night ?? (now.getHours() >= 18 || now.getHours() < 6)
@@ -35,7 +35,7 @@ export async function verify(text, proof) {
   data.set(new TextEncoder().encode(digest), proof.offset)
   return subtle.verify('Ed25519', pub, from64(proof.signature), data)
 }
-export function experiment(i) {
+export function experiment(i, copy = ui) {
   const pending = new Map()
   const board = []
   let id = 0
@@ -43,33 +43,20 @@ export function experiment(i) {
     switch (i) {
       case 0: {
         const role = fault ? 'author' : 'publisher'
-        if (!authorizations[role].includes('publish'))
-          return [false, '不能发布', '起草人可以编辑，不能发布。公告牌未更新。']
-        board.push('渡口今天开船')
-        return [true, '已发布', '公告牌第 ' + board.length + ' 条 · ' + board.at(-1)]
+        if (!authorizations[role].includes('publish')) return [false, ...copy.denied]
+        board.push(copy.notice)
+        return [true, ...copy.published(board.length, board.at(-1))]
       }
       case 1: {
-        const message = fault ? proof.text.replace('开', '停') : proof.text
-        const valid = await verify(message, proof)
-        return valid
-          ? [true, '签名有效', '通知与签名对应。签名不判断船是否真的出发。']
-          : [false, '签名不匹配', '只改了一个字，原签名就无法通过验证。']
+        const valid = await verify(fault ? copy.editedNotice : proof.text, proof)
+        return valid ? [true, ...copy.signed] : [false, ...copy.mismatch]
       }
       case 3: {
-        if (!pending.size) pending.set(++id, '渡口今天开船')
-        if (fault)
-          return [
-            false,
-            '信件暂存在灯塔',
-            '信箱中有 ' + pending.size + ' 封信。恢复连接，看看收件人能否取到它。',
-          ]
+        if (!pending.size) pending.set(++id, copy.notice)
+        if (fault) return [false, ...copy.waiting(pending.size)]
         const [ticket, letter] = pending.entries().next().value
         pending.delete(ticket)
-        return [
-          true,
-          '已取件并确认',
-          '第 ' + ticket + ' 封「' + letter + '」已送达。信箱还剩 ' + pending.size + ' 封。',
-        ]
+        return [true, ...copy.delivered(ticket, letter, pending.size)]
       }
       default:
         throw new RangeError('Unknown station')
@@ -84,13 +71,12 @@ export function nearby(x, positions, current = -1) {
 }
 
 // A channel represents one shared profile in the local two-tower exercise.
-export function matchChannel(west, east) {
+export function matchChannel(west, east, radio = ui.radio) {
   const distance = west - east
-  if (distance === 0) return { matched: true, hint: '信号一致，松开即可接通' }
-  const direction = distance > 0 ? '右' : '左'
+  if (distance === 0) return { matched: true, hint: radio.synced }
+  const right = distance > 0
   return {
     matched: false,
-    hint:
-      Math.abs(distance) === 1 ? '再向' + direction + '一格' : '向' + direction + '调，找到西塔的信号',
+    hint: Math.abs(distance) === 1 ? radio.closer(right) : radio.direction(right),
   }
 }

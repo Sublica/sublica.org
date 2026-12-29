@@ -980,3 +980,32 @@ dialog.character {
     transition: none !important;
   }
 }
+
+.held [data-remove] svg {
+  display: none;
+}
+@media (max-width: 580px) {
+  html:lang(en) .held [data-remove] span {
+    display: none;
+  }
+  html:lang(en) .held [data-remove] svg {
+    display: block;
+  }
+  html:lang(en) .held [data-remove] {
+    padding: 9px;
+  }
+  html:lang(en) .form-line button {
+    letter-spacing: -0.02em;
+  }
+}
+@media (max-width: 374px) {
+  html:lang(en) .held {
+    gap: 5px;
+  }
+  html:lang(en) .form-line button {
+    font-size: 11px;
+  }
+  html:lang(en) .item-name {
+    letter-spacing: -0.02em;
+  }
+}

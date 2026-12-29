@@ -1,12 +1,9 @@
+import { ui } from './language.js'
 import { paintValley, wavePath, west, east, axis } from './art/signal.js'
 import { matchChannel } from './engine.js'
 import { link, stops } from './projects.js'
 import './signal.css'
 
-const requests = {
-  lights: ['点亮桥灯吧', '桥灯亮了。一路好走！', '回桥上看灯'],
-  stars: ['一起看流星吧', '好呀，抬头看。', '回桥上看流星'],
-}
 const rays = (x) => '<circle class="pulse" cx="' + x + '" cy="' + axis + '" r="3"/>'
 const mail =
   '<svg class="airmail" viewBox="0 0 18 14" aria-hidden="true" shape-rendering="crispEdges"><path fill="#153736" d="M0 0h18v14H0z"/><path fill="#fff6c8" d="M1 1h16v12H1z"/><path stroke="#b36840" fill="none" d="m1 2 8 6 8-6"/><path fill="#e75838" d="M7 6h4v3H7z"/></svg>'
@@ -19,25 +16,25 @@ export function stationMarkup() {
    ${rays(west)}${rays(east)}
   </svg>
   <div class="flight">${mail}</div>
-  <h2 id="room-title" tabindex="-1">双塔电台</h2>
+  <h2 id="room-title" tabindex="-1">${ui.radio.title}</h2>
  </div>
  <div class="radio">
  <div class="listen">
-   <label for="channel">拖动滑块，让两道波纹重合</label>
+   <label for="channel">${ui.radio.tune}</label>
    <div class="scale"><input id="channel" type="range" min="1" max="9" step="1" value="2" aria-describedby="direction"></div>
    <p id="direction" aria-live="polite"></p>
  </div>
  <div class="send" hidden>
   <p class="call" role="status"></p>
-  <div class="messages">${Object.entries(requests)
+  <div class="messages">${Object.entries(ui.radio.requests)
     .map(([key, text]) => '<button data-send="' + key + '">' + text[0] + '</button>')
     .join('')}</div>
  </div>
  <div class="reply" hidden>
   <p role="status"></p>
-  <div class="messages"><button class="primary" data-return></button><button data-collect>苔岩邮票</button></div>
+  <div class="messages"><button class="primary" data-return></button><button data-collect>${ui.radio.collect}</button></div>
  </div>
- <footer><small>Cordinary<span>协议匹配演示</span></small><button data-retune hidden>重新调频</button>${link(2, true)}</footer></div>`
+ <footer><small>Cordinary<span>${ui.radio.note}</span></small><button data-retune hidden>${ui.radio.retune}</button>${link(2, true)}</footer></div>`
 }
 export function connect(dialog, win, leave, album) {
   const get = (selector) => dialog.querySelector(selector)
@@ -66,13 +63,13 @@ export function connect(dialog, win, leave, album) {
     get('.received').setAttribute('d', wavePath(value))
     dialog.classList.toggle('synced', matched)
     increase.textContent = hint
-    tuning.setAttribute('aria-valuetext', '第 ' + value + ' 档，' + hint)
+    tuning.setAttribute('aria-valuetext', ui.radio.dial(value, hint))
     paintValley(scene, matched, false)
   }
   function lock() {
     if (phase !== 'tune' || !matchChannel(presets[preset], Number(tuning.value)).matched) return
     setPhase('send')
-    get('.call').textContent = '接通了，想给对岸捎句话吗？'
+    get('.call').textContent = ui.radio.call
     if (tuning.matches(':focus-visible')) get('[data-send]').focus({ preventScroll: true })
   }
   tuning.oninput = tune
@@ -84,14 +81,14 @@ export function connect(dialog, win, leave, album) {
   async function send(key) {
     if (disposed || phase !== 'send') return
     setPhase('transit')
-    const [question, text, action] = requests[key]
+    const [question, text, action] = ui.radio.requests[key]
     const status = get('.call')
     get('.messages')
       .querySelectorAll('button')
       .forEach((b) => {
         b.disabled = true
       })
-    status.textContent = '发往东塔 · ' + question
+    status.textContent = ui.radio.sending + question
     async function transmit(back) {
       if (reduced.matches) return true
       const frames = [
@@ -111,13 +108,13 @@ export function connect(dialog, win, leave, album) {
     }
     try {
       if (!(await transmit(false)) || disposed) return
-      status.textContent = '东塔正在回信…'
+      status.textContent = ui.radio.pending
       paintValley(scene, true, key === 'lights')
       if (!(await transmit(true)) || disposed || !dialog.open || !tuning.isConnected) return
     } catch {
       if (disposed || !dialog.open || !tuning.isConnected) return
       setPhase('send')
-      status.textContent = '传输中断，请重新发送。'
+      status.textContent = ui.radio.interrupted
       for (const button of get('.messages').querySelectorAll('button')) button.disabled = false
       return
     } finally {
@@ -125,7 +122,7 @@ export function connect(dialog, win, leave, album) {
       transit = undefined
     }
     setPhase('reply')
-    get('.reply p').textContent = '东塔回信「' + text + '」'
+    get('.reply p').textContent = ui.radio.reply(text)
     get('[data-return]').textContent = action
     if (dialog.matches(':focus-within')) get('[data-return]').focus({ preventScroll: true })
     win(key)

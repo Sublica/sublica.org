@@ -1,4 +1,5 @@
-import { skins, projects, skinNames } from '../projects.js'
+import { ui } from '../language.js'
+import { skins, projects } from '../projects.js'
 import { stamp } from './stamp.js'
 
 async function decode(url) {
@@ -46,7 +47,7 @@ export async function postcard(i, scene) {
   const w = Math.min(scene.width, 246),
     x = (scene.width - w) / 2
   ctx.drawImage(scene, x, 0, w, scene.height, 48, 136, 395, 316)
-  label('OPEN SOURCE    •    ' + projects[i].building, 'bold 16px monospace', 48, 496)
+  label('OPEN SOURCE    •    ' + ui.stations[i].building, 'bold 16px monospace', 48, 496)
   rectangle('#b4ad91', 467, 55, 1, 446)
   label('PAR AVION', 'bold 18px monospace', 498, 74, red)
   const [sprite, seal] = await Promise.all([
@@ -88,16 +89,9 @@ export async function postcard(i, scene) {
   ctx.restore()
   label('Dear world,', 'italic 45px Georgia,serif', 503, 333)
   rectangle('#a59c7f', 502, 347, 345, 1)
-  label(
-    ['这封信，交给你了。', '一个字，也值得认真核对。', '还好，我们读懂了彼此。', '你回来时，信还在。'][
-      i
-    ],
-    '500 20px sans-serif',
-    503,
-    389,
-  )
+  label(ui.notes[i], '500 20px sans-serif', 503, 389)
   rectangle('#a59c7f', 502, 407, 345, 1)
-  label('SUBLICA   /   ' + skinNames[i], 'bold 15px monospace', 503, 495, red)
+  label('SUBLICA   /   ' + ui.skins[i], 'bold 15px monospace', 503, 495, red)
   for (let j = 0; j < 39; j++) rectangle(ink, 712 + j * 3.4, 469, ((j * 7) % 3) + 1, 25)
   return page.toDataURL('image/png')
 }

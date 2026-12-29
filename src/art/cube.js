@@ -1,3 +1,4 @@
+import { ui } from '../language.js'
 import { sprite, palette } from './pixels.js'
 import { gear } from './gear.js'
 import { skins } from '../projects.js'
@@ -12,7 +13,6 @@ const cubes = skins.map((uri) => {
 })
 
 // The rounded forms share one body. Leaves and mail hang from independent pivots.
-export const forms = { cube: '方糖', sprout: '嫩芽', courier: '带道具' }
 const outline = [
   '...##############...',
   '.##llllllllllllll##.',
@@ -95,10 +95,10 @@ export const tile = (form, skin) => (form === 'cube' ? cubes[skin] : roundSkins[
 
 export function candy(form, skin, item = 'mail', interactive = false) {
   const actor = interactive
-    ? '<button class="actor" aria-label="小青糖的角色面板" aria-haspopup="dialog"></button>'
+    ? '<button class="actor" aria-label="' + ui.profile + '" aria-haspopup="dialog"></button>'
     : ''
   const storage = interactive
-    ? '<button class="open-gear" aria-label="打开储物箱" aria-haspopup="dialog"></button>'
+    ? '<button class="open-gear" aria-label="' + ui.inventory + '" aria-haspopup="dialog"></button>'
     : ''
   return (
     '<span class="cube" data-gear="' +

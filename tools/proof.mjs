@@ -1,9 +1,9 @@
+import en from '../src/locales/en.js'
 import { createHash, generateKeyPairSync } from 'node:crypto'
 import { canonicalEncode, ledgerHeadSigningPayload, signLedgerHead } from 'pactium'
 
 // Static teaching example. Only the verification key and signed public data leave the build.
-export function makeProof() {
-  const text = '渡口今天开船'
+export function makeProof(text = en.notice) {
   const rootHash = createHash('sha256').update(text).digest('hex')
   const head = { ledgerId: 'ferry', size: 1, rootHash }
   const { privateKey, publicKey } = generateKeyPairSync('ed25519')

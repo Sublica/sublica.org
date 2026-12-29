@@ -116,7 +116,22 @@ try {
     })
     assert.deepEqual(pos, { facing: direction, side: direction === 'left' ? 'right' : 'left' })
   }
+  const language = () => p.$eval('html', (el) => el.lang)
+  const chooseLanguage = async (code) => {
+    await click('[data-lang="' + code + '"]')
+    assert.equal(await language(), code)
+    assert.equal(await p.$eval('[data-lang][aria-pressed=true]', (el) => el.lang), code)
+  }
+  assert.equal(await language(), 'en')
+  assert.equal(await p.$eval('#projects-title', (el) => el.textContent), 'Projects')
   await openMenu()
+  await chooseLanguage('zh-CN')
+  assert.equal(await p.$eval('#projects-title', (el) => el.textContent), '开源项目')
+  assert.equal(await p.$eval('.how', (el) => el.innerText), '怎么玩')
+  await reload()
+  assert.equal(await language(), 'zh-CN')
+  await openMenu()
+  await chooseLanguage('en')
   await p.keyboard.press('Escape')
   await wait('.menu-toggle[aria-expanded=false]')
   const item = () => p.$eval('.player .cube', (el) => el.dataset.gear)
@@ -337,7 +352,7 @@ try {
       failure,
     )
     await click('[data-send=stars]')
-    await p.waitForFunction(() => document.querySelector('.call').textContent.includes('重新发送'))
+    await p.waitForFunction(() => document.querySelector('.call').textContent.includes('send again'))
     await wait('[data-phase=send] [data-send=stars]:enabled')
   }
   await click('[data-send=stars]')
@@ -447,13 +462,15 @@ try {
           }),
         )
         await click('[data-run]')
-        await p.waitForFunction(() => document.querySelector('#result').textContent.includes('请重试'))
+        await p.waitForFunction(() =>
+          document.querySelector('#result').textContent.includes('try again'),
+        )
         assert.equal(await p.$eval('[data-album] small', (e) => e.textContent), count)
       }
       await click('[data-run]')
       await wait('#result.positive strong')
       if (i === 0 || i === 3)
-        assert.match(await p.$eval('#result', (e) => e.textContent), i === 0 ? /第 1 条/ : /第 1 封/)
+        assert.match(await p.$eval('#result', (e) => e.textContent), i === 0 ? /Notice #1/ : /Letter #1/)
       await click('[data-run]')
     }
     await wait('.album[open]')
@@ -484,12 +501,43 @@ try {
     )
   })
   await reload()
+  assert.equal(await language(), 'en')
   await menuItem('[data-album]')
   assert.equal((await p.$$('.entry.signed')).length, 2)
   await close()
 
   await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
   await reload()
+  await p.tap('[data-stop="1"]')
+  await near(1)
+  await p.tap('.menu-toggle')
+  const position = await x()
+  await p.tap('[data-lang="zh-CN"]')
+  assert.equal(await language(), 'zh-CN')
+  assert.equal(await x(), position)
+  assert.equal(await p.$eval('#enter span', (n) => n.textContent), '查查信有没有被改过')
+  await p.tap('.menu-toggle')
+  await p.tap('#enter')
+  await wait('.lab[open]')
+  await p.tap('[data-run]')
+  await wait('#result.negative')
+  await p.tap('[data-run]')
+  await wait('#result.positive')
+  assert.match(await p.$eval('#result', (n) => n.textContent), /签名有效/)
+  await close()
+  await reload()
+  assert.equal(await language(), 'zh-CN')
+  await verifyItem('lens')
+  await menuItem('[data-album]')
+  assert.equal((await p.$$('.entry.signed')).length, 2)
+  await click('[data-card="1"]')
+  await wait('a[download]')
+  assert.equal(await p.$eval('a[download]', (n) => n.textContent), '保存明信片 ↓')
+  await close()
+  await openMenu()
+  await chooseLanguage('en')
+  await reload()
+  assert.equal(await language(), 'en')
   await p.touchscreen.tap(215, 122)
   await checkJump()
   await p.touchscreen.tap(165, 745)
@@ -604,7 +652,12 @@ try {
         'Cordinary',
         'BadTower.js',
       ])
-      const labs = ['谁能发出开船通知？', '这封信改过吗？', '双塔电台', '朋友离线，信能寄到吗？']
+      const labs = [
+        'Who can post a notice?',
+        'Was the letter changed?',
+        'Tower radio',
+        'Can a letter wait?',
+      ]
       for (const [i, name] of labs.entries()) {
         const trigger = '[data-lab="' + i + '"]'
         await action(trigger + ' canvas')
@@ -660,10 +713,16 @@ try {
   await wait('.player')
   await menuItem('[data-album]')
   await wait('.album')
+  assert.match(await p.$eval('dialog footer', (n) => n.textContent), /this session only/)
+  await close()
+  await openMenu()
+  await chooseLanguage('zh-CN')
+  await click('[data-album]')
+  await wait('.album')
   assert.match(await p.$eval('dialog footer', (n) => n.textContent), /本次进度/)
   assert.deepEqual(errors, [])
   console.log(
-    'Browser checks passed for inline loadout, expressions, shortcuts, mouse and touch drag, equipment changes, inventory and character targets, persistent title, signal matching, both replies, free exploration, proximity, retargeting, manual entry, labs, album, weather, postcard, mobile layouts, project islands, keyboard and file export.',
+    'Browser checks passed for language switching, saved preferences, inline loadout, expressions, shortcuts, mouse and touch drag, equipment changes, inventory and character targets, persistent title, signal matching, both replies, free exploration, proximity, retargeting, manual entry, labs, album, weather, postcard, mobile layouts, project islands, keyboard and file export.',
   )
 } catch (e) {
   console.error(errors, await pInfo())

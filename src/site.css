@@ -431,7 +431,7 @@ body:has(dialog[open]) {
   position: absolute;
   top: calc(clamp(12px, 3.2vh, 40px) + 58px);
   right: clamp(14px, 3vw, 50px);
-  width: min(calc(100% - 28px), 250px);
+  width: min(calc(100% - 28px), 268px);
   background: #fcf9eb;
   color: #173225;
   box-shadow: 0 12px 42px #021a1a38;
@@ -452,7 +452,33 @@ body:has(dialog[open]) {
   min-height: 49px;
   border-radius: 7px;
 }
-.menu > *:hover {
+
+.menu .languages {
+  padding: 4px;
+  gap: 4px;
+  margin-bottom: 5px;
+  background: #ecefdd;
+  border-radius: 10px;
+}
+.languages button {
+  flex: 1;
+  min-height: 42px;
+  border-radius: 7px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.languages button:hover {
+  background: #e0e8c9;
+}
+.languages [aria-pressed='true'],
+.languages [aria-pressed='true']:hover {
+  color: #ecffb3;
+  background: #184637;
+}
+.languages button:focus-visible {
+  outline-offset: 1px;
+}
+.menu > :is(button, a):hover {
   background: #e9efd9;
 }
 .menu .github {

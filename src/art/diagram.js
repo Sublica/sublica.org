@@ -1,6 +1,7 @@
-import { skins, projects } from '../projects.js'
+import { ui } from '../language.js'
+import { skins } from '../projects.js'
 export function diagram(test, broken, ran) {
-  const [a, b, c] = projects[test].labels,
+  const [a, b, c] = ui.stations[test].labels,
     stopped = broken && ran
   const paths = (d, color, w = 1) =>
     '<path d="' + d + '" stroke="' + color + '" stroke-width="' + w + '" fill="none"/>'

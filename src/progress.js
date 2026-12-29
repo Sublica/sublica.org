@@ -1,3 +1,4 @@
+import { setLanguage, ui } from './language.js'
 import { gear } from './art/gear.js'
 const storageKey = 'sublica.ferry.v1'
 export let persistent = true
@@ -10,6 +11,7 @@ export const state = {
 }
 try {
   const data = JSON.parse(localStorage.getItem(storageKey))
+  setLanguage(data?.language)
   if (['cube', 'sprout', 'courier'].includes(data?.form)) state.form = data.form
   if (typeof data?.equipment === 'string' && Object.hasOwn(gear, data.equipment))
     state.equipment = data.equipment
@@ -24,7 +26,7 @@ try {
 }
 export function save() {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(state))
+    localStorage.setItem(storageKey, JSON.stringify({ ...state, language: ui.lang }))
     persistent = true
   } catch {
     persistent = false

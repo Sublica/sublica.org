@@ -1,20 +1,13 @@
 import './loadout.css'
-import { candy, tile, forms } from './art/cube.js'
+import { candy, tile } from './art/cube.js'
 import { gear, equip } from './art/gear.js'
 import { insignia, expressions, paintPortrait } from './art/profile.js'
 import { state, save, count } from './progress.js'
 import { climate } from './engine.js'
-import { skinNames } from './projects.js'
+import { ui } from './language.js'
 
 const itemKeys = Object.keys(gear)
 const reactions = { mail: 'heart', key: 'star', lens: 'curious', radio: 'wink', lantern: 'happy' }
-const origins = {
-  mail: '装着一封要送到对岸的信。',
-  key: '调度站的公告牌钥匙。',
-  lens: '在钟楼核对信上的字迹。',
-  radio: '在双塔收听对岸的回信。',
-  lantern: '为灯塔前的夜路照明。',
-}
 const art = (id) => `<img src="${insignia[id]}" draggable="false" alt="">`
 function shortcut(id, action, label, extra = '') {
   return `<button type="button" data-${action} aria-label="${label}" data-hint="${label}">${art(id)}${extra}</button>`
@@ -27,14 +20,14 @@ export function loadoutMarkup() {
  <button class="slot" data-equip="${key}" aria-keyshortcuts="${i + 1}">
    <span class="slot-well"><kbd aria-hidden="true">${i + 1}</kbd><img class="swatch" alt="" draggable="false" src="${gear[key].swatch}">
     <span class="worn">${art('tick')}</span>
-   </span><span class="item-name">${gear[key].name}</span>
+   </span><span class="item-name">${ui.items[key]}</span>
  </button>`,
     )
     .join('')
-  const formPicker = Object.entries(forms)
+  const formPicker = Object.entries(ui.forms)
     .map(([key, name]) => `<button data-form-choice="${key}">${name}</button>`)
     .join('')
-  const skinPicker = skinNames
+  const skinPicker = ui.skins
     .map(
       (name, i) =>
         `<button aria-label="${name}" data-hint="${name}" data-weather="skin" value="${i}"><img src="${tile('cube', i)}" alt=""></button>`,
@@ -43,34 +36,37 @@ export function loadoutMarkup() {
   return `
  <div class="fieldbook">
   <header class="sheet-head">
-   <h2 id="room-title" tabindex="-1">${art('sprout')}小青糖</h2>
-   <nav aria-label="角色快捷入口">
-    ${shortcut('album', 'stamps', '我的邮册，已收集 ' + count() + ' 枚', '<span>' + count() + '/4</span>')}
-    ${shortcut('weather', 'style', '四季与天气')}
-    ${shortcut('help', 'instructions', '怎么玩')}
+   <h2 id="room-title" tabindex="-1">${art('sprout')}${ui.name}</h2>
+   <nav aria-label="${ui.shortcuts}">
+    ${shortcut('album', 'stamps', ui.albumCount(count()), '<span>' + count() + '/4</span>')}
+    ${shortcut('weather', 'style', ui.seasonsTitle)}
+    ${shortcut('help', 'instructions', ui.help)}
    </nav>
   </header>
   <div class="upper">
-   <button class="habitat" data-pet aria-label="逗逗小青糖" title="逗逗小青糖">
+   <button class="habitat" data-pet aria-label="${ui.pet}" title="${ui.pet}">
     <canvas class="habitat-view" aria-hidden="true"></canvas>
     <span class="mote"></span><span class="mote"></span><span class="mote"></span>
     <span class="stand"><span class="buddy">${candy(state.form, skin, state.equipment)}</span></span>
     <span class="hearts">${art('heart')}${art('heart')}</span>
    </button>
    <section class="equipment" aria-labelledby="equipped">
-    <h3 id="equipped">${art('armor')}装备栏</h3>
+    <h3 id="equipped">${art('armor')}${ui.equipment}</h3>
     <div class="held" data-drop aria-live="polite">
       <div class="socket"><img alt="" draggable="false"></div>
       <div class="held-text"><strong></strong><span></span></div>
-      <button data-remove>卸下</button>
+      <button data-remove aria-label="${ui.remove}" title="${ui.remove}">
+        <span>${ui.remove}</span>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8h12"/></svg>
+      </button>
     </div>
-    <div class="form-line" role="group" aria-label="形象"><span>形象</span><div>${formPicker}</div></div>
-    <div class="skin-line" role="group" aria-label="纹理"><span>纹理</span><div>${skinPicker}</div></div>
+    <div class="form-line" role="group" aria-label="${ui.look}"><span>${ui.look}</span><div>${formPicker}</div></div>
+    <div class="skin-line" role="group" aria-label="${ui.texture}"><span>${ui.texture}</span><div>${skinPicker}</div></div>
    </section>
   </div>
   <section class="inventory" aria-labelledby="items">
-   <header><h3 id="items">${art('chest')}物品栏</h3>
-   <button role="switch" data-auto>随事件更换<span></span></button></header>
+   <header><h3 id="items">${art('chest')}${ui.itemBar}</h3>
+   <button role="switch" data-auto>${ui.auto}<span></span></button></header>
    <div class="slots">${items}</div>
   </section>
  </div>`
@@ -165,8 +161,8 @@ export function mountLoadout(dialog, refresh, inventory) {
     find('.stand').classList.toggle('loaded', worn)
     find('.held').classList.toggle('empty', !worn)
     find('.socket img').src = worn ? item.swatch : insignia.chest
-    find('.held-text strong').textContent = worn ? item.name : '轻装'
-    find('.held-text span').textContent = worn ? origins[key] : '从物品栏选择道具。'
+    find('.held-text strong').textContent = worn ? ui.items[key] : ui.empty
+    find('.held-text span').textContent = worn ? ui.origins[key] : ui.choose
     find('[data-remove]').hidden = !worn
     for (const el of all('[data-equip]')) pressed(el, worn && el.dataset.equip === key)
     for (const el of all('[data-form-choice]')) pressed(el, el.dataset.formChoice === state.form)

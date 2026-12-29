@@ -10,6 +10,7 @@ import {
   experiment,
   verify,
 } from '../src/engine.js'
+import { languages } from '../src/language.js'
 import { makeProof } from '../tools/proof.mjs'
 
 test('seasons, lighting, weather and custom skin', () => {
@@ -50,10 +51,15 @@ test('movement reaches the intended station without overshoot', () => {
   }
 })
 test('genuine local signature is specific to the text and key', async () => {
-  const p = makeProof()
-  assert(await verify(p.text, p))
-  assert(!(await verify(p.text.replace('开', '停'), p)))
-  assert(!(await verify(p.text, { ...p, verificationKey: makeProof().verificationKey })))
+  for (const copy of languages) {
+    const p = makeProof(copy.notice)
+    assert(await verify(p.text, p))
+    assert(!(await verify(copy.editedNotice, p)))
+    assert(!(await verify(p.text, { ...p, verificationKey: makeProof().verificationKey })))
+    const run = experiment(1, copy)
+    assert.deepEqual(await run(true, p), [false, ...copy.mismatch])
+    assert.deepEqual(await run(false, p), [true, ...copy.signed])
+  }
 })
 test('the two-button experiments have distinct outcomes', async () => {
   const proof = makeProof()
@@ -64,16 +70,24 @@ test('the two-button experiments have distinct outcomes', async () => {
   }
 })
 test('one pending letter stays in the mailbox until pickup', async () => {
-  const send = experiment(3)
-  assert.deepEqual(await send(true), await send(true))
-  assert.match((await send(false))[2], /第 1 封.*0 封/)
-  assert.match((await send(false))[2], /第 2 封/)
+  for (const copy of languages) {
+    const send = experiment(3, copy)
+    assert.deepEqual(await send(true), await send(true))
+    for (const id of [1, 2]) {
+      assert.deepEqual(await send(false), [true, ...copy.delivered(id, copy.notice, 0)])
+    }
+  }
 })
 
 test('two towers lock only on a common channel and guide both directions', () => {
   for (let dial = 1; dial <= 9; dial++) {
-    const result = matchChannel(7, dial)
-    assert.equal(result.matched, dial === 7)
-    if (dial !== 7) assert(result.hint.includes(dial < 7 ? '右' : '左'))
+    for (const [copy, left, right] of [
+      [languages[0], 'left', 'right'],
+      [languages[1], '左', '右'],
+    ]) {
+      const result = matchChannel(7, dial, copy.radio)
+      assert.equal(result.matched, dial === 7)
+      if (dial !== 7) assert(result.hint.includes(dial < 7 ? right : left))
+    }
   }
 })

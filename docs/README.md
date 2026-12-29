@@ -2,6 +2,8 @@
 
 ## Explore
 
+- The site opens in English. Open the upper-right menu and select **简体中文** or **English** to switch in place. The choice is saved in the browser alongside stamps and appearance settings.
+
 - Start at the center of the bridge. Click or tap the deck or a building to bounce toward it. Use the arrow keys or A and D to move. Tap the sky or water, swipe up on the candy, press Space, or use the up arrow to jump higher.
 - Pause near a door to see its invitation. Select the invitation, tap the lit door, or press E to enter. Walking away dismisses the invitation. Escape closes a room.
 - The upper-right menu contains the project directory, album, scene controls and instructions. Scroll down for direct access to all four repositories, experiments and documentation.
@@ -21,10 +23,10 @@
 These educational examples run independently. The site does not connect to a live agent, communication network or mailbox. Follow each project’s documentation for its actual contract.
 
 - [Orditela](https://github.com/Sublica/Orditela) illustrates role-based publishing with a local list of permitted actions.
-- [Pactium](https://github.com/Sublica/Pactium) signs a sample ledger head at build time using an ephemeral key. The head contains a SHA-256 digest of the sample text. The browser recomputes that field and checks the original Ed25519 signature with Web Crypto. The page carries only public verification material. A valid demonstration signature is not an attestation about any real message.
+- [Pactium](https://github.com/Sublica/Pactium) signs a sample ledger head for each language at build time using an ephemeral key. The head contains a SHA-256 digest of the sample text. The browser recomputes that field and checks the original Ed25519 signature with Web Crypto. The page carries only public verification material. A valid demonstration signature is not an attestation about any real message.
 - [Cordinary](https://github.com/Sublica/Cordinary) illustrates agreement on a shared communication profile with a radio analogy. Move the slider with touch, pointer or arrow keys to overlap the signals. Send a message, then return to the bridge to see the lights or shooting stars. These effects belong to the current visit.
 - [BadTower.js](https://github.com/Sublica/BadTower.js) illustrates offline delivery with a per-visit in-memory queue. The example combines retrieval and acknowledgment.
 
 ## Source
 
-Project names, public links, and station copy live in `src/projects.js`. Movement, the local experiments, rendering, and persistence are separated into modules. The build emits one standalone page and site icons. Generated output is ignored. The preview server is for local review.
+Project names and public links live in `src/projects.js`. The English and Simplified Chinese text, including notices used in the verification demo, lives in `src/locales/`. Movement, the local experiments, rendering, and persistence are separated into modules. The build emits one standalone page and site icons. Generated output is ignored. The preview server is for local review.
