@@ -515,12 +515,18 @@ try {
   await p.tap('[data-lang="zh-CN"]')
   assert.equal(await language(), 'zh-CN')
   assert.equal(await x(), position)
-  assert.equal(await p.$eval('#enter span', (n) => n.textContent), '查查信有没有被改过')
+  assert.equal(await p.$eval('#enter span', (n) => n.textContent), '这封信改过吗？')
+  assert.deepEqual(
+    await p.$$eval('.directory .start', (nodes) => nodes.map((node) => node.textContent.trim())),
+    ['贴张告示', '核对签名', '接通电台', '寄封信'],
+  )
   await p.tap('.menu-toggle')
   await p.tap('#enter')
   await wait('.lab[open]')
+  assert.equal(await p.$eval('#room-title', (n) => n.textContent), '开船，还是停船？')
   await p.tap('[data-run]')
   await wait('#result.negative')
+  assert.equal(await p.$eval('#result strong', (n) => n.textContent), '签名对不上')
   await p.tap('[data-run]')
   await wait('#result.positive')
   assert.match(await p.$eval('#result', (n) => n.textContent), /签名有效/)
@@ -742,7 +748,7 @@ try {
   await chooseLanguage('zh-CN')
   await click('[data-album]')
   await wait('.album')
-  assert.match(await p.$eval('dialog footer', (n) => n.textContent), /本次进度/)
+  assert.match(await p.$eval('dialog footer', (n) => n.textContent), /刷新或关闭页面后，进度会清空/)
   assert.deepEqual(errors, [])
   console.log(
     'Browser checks passed for language switching, saved preferences, inline loadout, expressions, shortcuts, mouse and touch drag, equipment changes, inventory and character targets, persistent title, signal matching, both replies, free exploration, proximity, retargeting, manual entry, labs, album, weather, postcard, mobile layouts, project islands, keyboard and file export.',
