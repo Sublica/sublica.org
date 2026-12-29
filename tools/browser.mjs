@@ -322,6 +322,24 @@ try {
   await tuning()
   await click('[data-retune]')
   await tuning('ArrowLeft')
+  for (const failure of ['throw', 'cancel']) {
+    await p.$eval(
+      '.airmail',
+      (letter, mode) => {
+        letter.animate = (...args) => {
+          delete letter.animate
+          if (mode === 'throw') throw Error('animation unavailable')
+          const animation = letter.animate(...args)
+          queueMicrotask(() => animation.cancel())
+          return animation
+        }
+      },
+      failure,
+    )
+    await click('[data-send=stars]')
+    await p.waitForFunction(() => document.querySelector('.call').textContent.includes('重新发送'))
+    await wait('[data-phase=send] [data-send=stars]:enabled')
+  }
   await click('[data-send=stars]')
   await wait('[data-phase=transit]')
   await close()
@@ -412,8 +430,25 @@ try {
     } else {
       await click('[data-run]')
       await wait('#result.negative')
+      if (i === 0 || i === 3) {
+        const count = await p.$eval('[data-album] small', (e) => e.textContent)
+        await p.$eval('[data-album] small', (e) =>
+          Object.defineProperty(e, 'textContent', {
+            configurable: true,
+            set() {
+              delete this.textContent
+              throw Error('refresh failed')
+            },
+          }),
+        )
+        await click('[data-run]')
+        await p.waitForFunction(() => document.querySelector('#result').textContent.includes('请重试'))
+        assert.equal(await p.$eval('[data-album] small', (e) => e.textContent), count)
+      }
       await click('[data-run]')
-      await wait('#result.positive')
+      await wait('#result.positive strong')
+      if (i === 0 || i === 3)
+        assert.match(await p.$eval('#result', (e) => e.textContent), i === 0 ? /第 1 条/ : /第 1 封/)
       await click('[data-run]')
     }
     await wait('.album[open]')

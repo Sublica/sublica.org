@@ -185,10 +185,10 @@ export function createRooms({ refresh, visit, stop, illuminate, atStation }) {
     b.setAttribute('aria-busy', 'true')
     const trial = game.done === 0
     try {
-      const [ok, title, body] = await game.operate(trial, proof)
+      const [ok, title, body] = game.pending ?? (await game.operate(trial, proof))
       if (token !== live || !dialog.open) return
       if (ok === trial) throw Error('Unexpected outcome')
-      game.done++
+      game.pending = [ok, title, body]
       const message = el('result')
       message.className = ok ? 'positive' : 'negative'
       message.innerHTML = '<strong>' + title + '</strong> ' + body
@@ -214,15 +214,26 @@ export function createRooms({ refresh, visit, stop, illuminate, atStation }) {
         )
       }
       if (ok) {
-        collect(current)
-        atStation(current)
-        refresh()
-        b.innerHTML = '<img alt="" src="' + skins[current] + '"/>查看' + skinNames[current] + '邮票'
+        const before = earned(current)
+        try {
+          atStation(current)
+          state.collected[current] = true
+          refresh()
+          b.innerHTML = '<img alt="" src="' + skins[current] + '"/>查看' + skinNames[current] + '邮票'
+          save()
+        } catch (error) {
+          state.collected[current] = before
+          throw error
+        }
       } else b.textContent = projects[current].alt
+      game.pending = null
+      game.done++
     } catch {
       if (token !== live || !dialog.open) return
       el('result').textContent =
-        current === 1 ? '无法验签。请用支持 Ed25519 的新版浏览器打开。' : '这次没有成功，请重试。'
+        current === 1 && !game.pending
+          ? '无法验签。请用支持 Ed25519 的新版浏览器打开。'
+          : '这次没有成功，请重试。'
     } finally {
       b.removeAttribute('aria-busy')
       game.busy = false

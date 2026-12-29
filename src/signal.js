@@ -49,7 +49,8 @@ export function connect(dialog, win, leave, album) {
   const replies = get('.reply')
   const reset = get('[data-retune]')
   const letter = get('.airmail')
-  let phase = 'tune',
+  let disposed = false,
+    phase = 'tune',
     transit
   function setPhase(next) {
     phase = next
@@ -81,7 +82,7 @@ export function connect(dialog, win, leave, album) {
       if (dialog.open && tuning.isConnected) lock()
     })
   async function send(key) {
-    if (phase !== 'send') return
+    if (disposed || phase !== 'send') return
     setPhase('transit')
     const [question, text, action] = requests[key]
     const status = get('.call')
@@ -105,17 +106,24 @@ export function connect(dialog, win, leave, album) {
         direction: back ? 'reverse' : 'normal',
         easing: 'cubic-bezier(.35,.05,.58,.97)',
       })
-      try {
-        await transit.finished
-      } catch {
-        return false
-      }
-      return dialog.open && tuning.isConnected
+      await transit.finished
+      return !disposed && dialog.open && tuning.isConnected
     }
-    if (!(await transmit(false))) return
-    status.textContent = '东塔正在回信…'
-    paintValley(scene, true, key === 'lights')
-    if (!(await transmit(true)) || !dialog.open || !tuning.isConnected) return
+    try {
+      if (!(await transmit(false)) || disposed) return
+      status.textContent = '东塔正在回信…'
+      paintValley(scene, true, key === 'lights')
+      if (!(await transmit(true)) || disposed || !dialog.open || !tuning.isConnected) return
+    } catch {
+      if (disposed || !dialog.open || !tuning.isConnected) return
+      setPhase('send')
+      status.textContent = '传输中断，请重新发送。'
+      for (const button of get('.messages').querySelectorAll('button')) button.disabled = false
+      return
+    } finally {
+      transit?.cancel()
+      transit = undefined
+    }
     setPhase('reply')
     get('.reply p').textContent = '东塔回信「' + text + '」'
     get('[data-return]').textContent = action
@@ -142,6 +150,7 @@ export function connect(dialog, win, leave, album) {
   setPhase('tune')
   tune()
   return () => {
+    disposed = true
     transit?.cancel()
     delete dialog.dataset.phase
   }
