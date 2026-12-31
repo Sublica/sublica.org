@@ -10,7 +10,7 @@ export const projects = [
   { name: 'Orditela', gear: 'key', doc: 'capabilities.md' },
   { name: 'Pactium', gear: 'lens', doc: 'README.md' },
   { name: 'Cordinary', gear: 'radio', doc: 'README.md', room: 'radio' },
-  { name: 'BadTower.js', gear: 'lantern', doc: 'README.md' },
+  { name: 'BadTower', gear: 'lantern', doc: 'README.md' },
 ]
 export const stops = [17, 39, 61, 83]
 export const arrow =

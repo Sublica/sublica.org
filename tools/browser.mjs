@@ -435,7 +435,7 @@ try {
     await wait('.lab[open]')
     assert.match(
       await p.$eval('.lab footer small', (e) => e.textContent),
-      new RegExp(['Orditela', 'Pactium', 'Cordinary', 'BadTower.js'][i]),
+      new RegExp(['Orditela', 'Pactium', 'Cordinary', 'BadTower'][i]),
     )
 
     if (i === 2) {
@@ -684,7 +684,7 @@ try {
         'Orditela',
         'Pactium',
         'Cordinary',
-        'BadTower.js',
+        'BadTower',
       ])
       const labs = ['Who can post?', 'One word changed', 'Radio link', 'Can a letter wait?']
       for (const [i, name] of labs.entries()) {

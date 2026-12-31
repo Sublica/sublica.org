@@ -3,7 +3,7 @@ export default {
   locale: 'zh_CN',
   title: 'Sublica · 开源智能体内核与通信协议',
   description:
-    '来 Sublica 渡口，试试 Orditela、Pactium、Cordinary 和 BadTower.js，也可以直接看文档和源码。',
+    '来 Sublica 渡口，试试 Orditela、Pactium、Cordinary 和 BadTower，也可以直接看文档和源码。',
   share: '跟青糖去渡口逛逛。贴张告示，给对岸捎句话，顺路集齐四枚邮票。',
   image: '月光下，青糖背着小邮包在渡口的石桥上蹦跳。',
   skip: '跳到项目列表',

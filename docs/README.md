@@ -25,7 +25,7 @@ These educational examples run independently. The site does not connect to a liv
 - [Orditela](https://github.com/Sublica/Orditela) illustrates role-based publishing with a local list of permitted actions.
 - [Pactium](https://github.com/Sublica/Pactium) signs a sample ledger head for each language at build time using an ephemeral key. The head contains a SHA-256 digest of the sample text. The browser recomputes that field and checks the original Ed25519 signature with Web Crypto. The page carries only public verification material. A valid demonstration signature is not an attestation about any real message.
 - [Cordinary](https://github.com/Sublica/Cordinary) illustrates agreement on a shared communication profile with a radio analogy. Move the slider with touch, pointer or arrow keys to overlap the signals. Send a message, then return to the bridge to see the lights or shooting stars. These effects belong to the current visit.
-- [BadTower.js](https://github.com/Sublica/BadTower.js) illustrates offline delivery with a per-visit in-memory queue. The example combines retrieval and acknowledgment.
+- [BadTower](https://github.com/Sublica/BadTower) illustrates offline delivery with a per-visit in-memory queue. The example combines retrieval and acknowledgment.
 
 ## Source
 
